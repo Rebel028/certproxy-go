@@ -16,6 +16,20 @@ signing key out of reach.
 
 ## Setup
 
+### docker run (pre-built image)
+
+```bash
+docker run -d --name certproxy \
+  -v /path/to/cert.p12:/run/secrets/client.p12:ro \
+  -v /path/to/p12_password:/run/secrets/p12_password:ro \
+  ghcr.io/rebel028/certproxy-go:latest
+```
+
+To expose on host for local testing: add `-p 127.0.0.1:8080:8080`.  
+For a shared Docker network (e.g. alongside a dev container): add `--network your-net`.
+
+### docker compose (from source)
+
 Place the `.p12`/`.pfx` file and its password into the `secrets/` directory
 (gitignored), then start the proxy:
 
@@ -24,6 +38,12 @@ mkdir -p secrets
 cp /path/to/cert.p12 secrets/client.p12
 echo -n 'your-p12-password' > secrets/p12_password   # omit -n if password has a trailing newline
 docker compose up -d --build
+```
+
+Override secret file paths via env vars if needed:
+
+```bash
+CLIENT_CERT=/other/path/cert.p12 CERT_PASSWORD=/other/path/pw docker compose up -d
 ```
 
 Alternatively, supply a PEM cert+key pair instead (both must be present):
