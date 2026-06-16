@@ -1,0 +1,5 @@
+secrets/
+certproxy
+*.log
+**/*.p12
+**/.idea/

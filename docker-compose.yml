@@ -1,0 +1,23 @@
+services:
+  certproxy:
+    build: .
+    restart: unless-stopped
+    # .p12 and its password injected as secrets — never baked into the image.
+    secrets:
+      - client.p12
+      - p12_password
+    networks:
+      - proxynet
+    # No published ports: reachable only as http://certproxy:8080 from this network.
+    # Reaching the port == use of the cert, so keep it internal.
+    # Host access if you must: ports: ["127.0.0.1:8080:8080"]
+
+networks:
+  certproxy-net:
+    driver: bridge
+
+secrets:
+  client.p12:
+    file: ./secrets/client.p12
+  p12_password:
+    file: ./secrets/p12_password
